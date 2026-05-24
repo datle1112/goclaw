@@ -260,6 +260,21 @@ func TestHtmlToMarkdown_MalformedHTML(t *testing.T) {
 	}
 }
 
+func TestHtmlToMarkdown_MalformedHTMLStripsUnsafeElements(t *testing.T) {
+	html := `<main><p>Visible<script>alert("x")</script><svg><text>hidden</text></svg><form><button>submit</button></form><p>Still visible`
+	got := htmlToMarkdown(html)
+	for _, bad := range []string{"alert", "hidden", "submit"} {
+		if strings.Contains(got, bad) {
+			t.Errorf("unsafe content %q leaked:\n%s", bad, got)
+		}
+	}
+	for _, good := range []string{"Visible", "Still visible"} {
+		if !strings.Contains(got, good) {
+			t.Errorf("expected content %q missing from output:\n%s", good, got)
+		}
+	}
+}
+
 // --- Text mode ---
 
 func TestHtmlToText_NoMarkdownFormatting(t *testing.T) {
@@ -346,8 +361,8 @@ window.__INITIAL_STATE__ = {"user":null,"theme":"dark"};
 		"analytics loaded", "console.log",
 		"main.abc123.css", "main.def456.js",
 		"enable JavaScript",
-		"viewport",     // meta from head
-		"All rights",   // footer
+		"viewport",                 // meta from head
+		"All rights",               // footer
 		"Home", "About", "Contact", // nav
 	} {
 		if strings.Contains(got, bad) {

@@ -4,16 +4,10 @@
  */
 import { useEffect, useState, useId } from "react";
 import { useUiStore } from "@/stores/use-ui-store";
+import { createMermaidRenderOptions } from "./markdown-mermaid-config";
 
 interface MermaidBlockProps {
   code: string;
-}
-
-function isDarkMode(theme: string): boolean {
-  if (theme === "dark") return true;
-  if (theme === "light") return false;
-  // "system" — detect from DOM
-  return document.documentElement.classList.contains("dark");
 }
 
 export function MermaidBlock({ code }: MermaidBlockProps) {
@@ -33,11 +27,7 @@ export function MermaidBlock({ code }: MermaidBlockProps) {
     (async () => {
       try {
         const mermaid = (await import("mermaid")).default;
-        mermaid.initialize({
-          startOnLoad: false,
-          theme: isDarkMode(theme) ? "dark" : "default",
-          securityLevel: "strict",
-        });
+        mermaid.initialize(createMermaidRenderOptions(theme));
 
         const { svg: renderedSvg } = await mermaid.render(diagramId, code);
         if (!cancelled) {

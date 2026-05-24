@@ -24,7 +24,7 @@ RUN mkdir -p /app/dist
 FROM embedui-${ENABLE_EMBEDUI} AS web-dist
 
 # ── Stage 1: Build Go ──
-FROM golang:1.26-bookworm AS builder
+FROM golang:1.26.3-bookworm AS builder
 
 WORKDIR /src
 

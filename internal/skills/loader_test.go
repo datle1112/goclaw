@@ -8,6 +8,19 @@ import (
 	"testing"
 )
 
+func TestMain(m *testing.M) {
+	homeDir, err := os.MkdirTemp("", "goclaw-skills-test-home-*")
+	if err != nil {
+		panic(err)
+	}
+	os.Setenv("HOME", homeDir)
+	os.Setenv("USERPROFILE", homeDir)
+
+	code := m.Run()
+	os.RemoveAll(homeDir)
+	os.Exit(code)
+}
+
 // makeSkillDir creates a skill directory with a SKILL.md file.
 func makeSkillDir(t *testing.T, parent, slug, content string) string {
 	t.Helper()
@@ -602,10 +615,10 @@ description: plain
 			want: nil,
 		},
 		{
-			name: "crlf",
+			name:    "crlf",
 			content: "deps:\r\n  - pip:a\r\n  - pip:b\r\n",
-			key:    "deps",
-			want:   []string{"pip:a", "pip:b"},
+			key:     "deps",
+			want:    []string{"pip:a", "pip:b"},
 		},
 		{
 			name: "scalar skipped",
